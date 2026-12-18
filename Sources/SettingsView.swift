@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @EnvironmentObject private var settings: PrompterSettings
@@ -8,6 +9,8 @@ struct SettingsView: View {
 
     @State private var testMessage: String?
     @State private var isTesting = false
+    @State private var showFolderPicker = false
+    @State private var folderError: String?
 
     var body: some View {
         NavigationStack {
@@ -95,12 +98,57 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    if settings.exportBookmark == nil {
+                        Button {
+                            showFolderPicker = true
+                        } label: {
+                            Label("Choisir le dossier", systemImage: "folder.badge.plus")
+                        }
+                    } else {
+                        Toggle("Envoyer chaque vidéo", isOn: $settings.exportEnabled)
+                        HStack {
+                            Label(settings.exportFolderName.isEmpty ? "Dossier choisi" : settings.exportFolderName,
+                                  systemImage: "folder")
+                            Spacer()
+                            Button("Changer") { showFolderPicker = true }
+                                .buttonStyle(.borderless)
+                        }
+                        Button("Oublier ce dossier", role: .destructive) {
+                            settings.exportBookmark = nil
+                            settings.exportFolderName = ""
+                        }
+                    }
+                    if let folderError {
+                        Text(folderError).font(.footnote).foregroundColor(.red)
+                    }
+                } header: {
+                    Text("Envoi vers le PC")
+                } footer: {
+                    Text("Choisis une fois le dossier rushes dans OneDrive (Bureau > Claude > Créa Vidéo > rushes). Chaque vidéo y est copiée, puis OneDrive l'envoie sur ton PC. L'app OneDrive doit être installée et connectée.")
+                }
+
+                Section {
                     HStack {
                         Text("Version")
                         Spacer()
                         Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
                             .foregroundColor(.secondary)
                     }
+                }
+            }
+            .fileImporter(isPresented: $showFolderPicker, allowedContentTypes: [.folder]) { result in
+                switch result {
+                case .success(let url):
+                    do {
+                        settings.exportBookmark = try ExportFolder.makeBookmark(for: url)
+                        settings.exportFolderName = url.lastPathComponent
+                        settings.exportEnabled = true
+                        folderError = nil
+                    } catch {
+                        folderError = "Impossible d'utiliser ce dossier : \(error.localizedDescription)"
+                    }
+                case .failure(let error):
+                    folderError = error.localizedDescription
                 }
             }
             .navigationTitle("Réglages")

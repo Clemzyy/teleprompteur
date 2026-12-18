@@ -30,6 +30,28 @@ toujours la dernière version : il suffit de la retélécharger et de la re-sign
 Astuce : garde les yeux sur la petite flèche jaune, tout en haut. Ton regard reste
 alors presque dans l'objectif.
 
+### Télécommande
+
+Un appui sur un **bouton de volume** démarre l'enregistrement (avec le compte à rebours) ;
+un nouvel appui l'arrête. Marche aussi avec une petite **télécommande Bluetooth
+« déclencheur selfie »** (quelques euros) : appaire-la dans Réglages > Bluetooth.
+Nécessite iOS 17.2 ou plus récent.
+
+### Micro DJI
+
+Branche le **récepteur DJI dans la prise de l'iPhone** : l'app l'utilise toute seule.
+En bas de l'écran de tournage, tu vois le nom du micro utilisé et une petite barre de niveau :
+elle doit bouger en vert quand tu parles (rouge = trop fort). Évite de connecter le micro
+en Bluetooth direct : le son est de bien moins bonne qualité.
+
+### Envoi automatique vers le PC
+
+Une seule fois : roue dentée > **Envoi vers le PC** > « Choisir le dossier » > OneDrive >
+Bureau > Claude > Créa Vidéo > **rushes** > Ouvrir. Ensuite, chaque vidéo y est copiée à la fin
+de l'enregistrement, et OneDrive l'envoie sur le PC (l'app OneDrive doit être installée et connectée ;
+laisse-lui un peu de temps pour les grosses vidéos 4K). Il n'y a plus qu'à dire à Claude
+« monte la dernière vidéo ».
+
 ### Réglages (roue dentée)
 
 Colonne étroite sous l'objectif (activée par défaut, largeur réglable), vitesse, taille du texte,

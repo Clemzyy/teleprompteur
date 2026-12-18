@@ -21,6 +21,27 @@ final class CameraManager: NSObject, ObservableObject {
     @Published private(set) var isRecording = false
     @Published private(set) var errorMessage: String?
     @Published private(set) var qualityLabel = ""
+    /// Nom du micro utilisé (ex. « DJI Mic 2 » quand le récepteur est branché) et niveau sonore 0…1.
+    @Published private(set) var micName = ""
+    @Published private(set) var micLevel: Float = 0
+
+    private var levelTimer: Timer?
+    private var routeObserver: NSObjectProtocol?
+
+    override init() {
+        super.init()
+        routeObserver = NotificationCenter.default.addObserver(
+            forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            guard let self else { return }
+            self.sessionQueue.async { self.preferExternalMic() }
+        }
+    }
+
+    deinit {
+        if let routeObserver { NotificationCenter.default.removeObserver(routeObserver) }
+        levelTimer?.invalidate()
+    }
 
     /// Appelé sur le fil principal à la fin d'un enregistrement (URL du fichier temporaire, ou nil si raté).
     var onRecordingFinished: ((URL?, Error?) -> Void)?
@@ -42,11 +63,15 @@ final class CameraManager: NSObject, ObservableObject {
                 self.audioAllowed = audioOK
                 self.apply(config)
                 if !self.session.isRunning { self.session.startRunning() }
+                self.preferExternalMic()
             }
+            await MainActor.run { self.startLevelMeter() }
         }
     }
 
     func stop() {
+        levelTimer?.invalidate()
+        levelTimer = nil
         sessionQueue.async {
             if self.movieOutput.isRecording { self.movieOutput.stopRecording() }
             if self.session.isRunning { self.session.stopRunning() }
@@ -165,6 +190,37 @@ final class CameraManager: NSObject, ObservableObject {
     func stopRecording() {
         sessionQueue.async {
             if self.movieOutput.isRecording { self.movieOutput.stopRecording() }
+        }
+    }
+
+    // MARK: - Micro
+
+    /// Utilise un micro externe (récepteur DJI branché, micro USB…) dès qu'il y en a un.
+    private func preferExternalMic() {
+        let audioSession = AVAudioSession.sharedInstance()
+        let current = audioSession.currentRoute.inputs.first
+        if current?.portType == .builtInMic,
+           let external = audioSession.availableInputs?.first(where: { $0.portType != .builtInMic }) {
+            try? audioSession.setPreferredInput(external)
+        }
+        let input = audioSession.currentRoute.inputs.first
+        let name: String
+        if let input, input.portType != .builtInMic {
+            name = input.portName
+        } else {
+            name = audioAllowed ? "Micro de l'iPhone" : "Micro désactivé"
+        }
+        DispatchQueue.main.async { self.micName = name }
+    }
+
+    private func startLevelMeter() {
+        levelTimer?.invalidate()
+        levelTimer = Timer.scheduledTimer(withTimeInterval: 0.15, repeats: true) { [weak self] _ in
+            guard let self else { return }
+            let power = self.movieOutput.connection(with: .audio)?.audioChannels.first?.averagePowerLevel ?? -160
+            // -50 dB (silence) → 0, 0 dB (très fort) → 1
+            let level = max(0, min(1, (power + 50) / 50))
+            if abs(level - self.micLevel) > 0.02 { self.micLevel = level }
         }
     }
 

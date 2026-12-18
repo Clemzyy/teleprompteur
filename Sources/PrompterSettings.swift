@@ -29,6 +29,9 @@ final class PrompterSettings: ObservableObject {
     @Published var useHEVC: Bool { didSet { defaults.set(useHEVC, forKey: "useHEVC") } }
     @Published var saveToPhotos: Bool { didSet { defaults.set(saveToPhotos, forKey: "saveToPhotos") } }
     @Published var saveToFiles: Bool { didSet { defaults.set(saveToFiles, forKey: "saveToFiles") } }
+    @Published var exportEnabled: Bool { didSet { defaults.set(exportEnabled, forKey: "exportEnabled") } }
+    @Published var exportFolderName: String { didSet { defaults.set(exportFolderName, forKey: "exportFolderName") } }
+    @Published var exportBookmark: Data? { didSet { defaults.set(exportBookmark, forKey: "exportBookmark") } }
 
     init() {
         let d = UserDefaults.standard
@@ -51,6 +54,8 @@ final class PrompterSettings: ObservableObject {
             "useHEVC": true,
             "saveToPhotos": true,
             "saveToFiles": true,
+            "exportEnabled": true,
+            "exportFolderName": "",
         ])
         sourceURL = d.string(forKey: "sourceURL") ?? ""
         speed = d.double(forKey: "speed")
@@ -70,6 +75,9 @@ final class PrompterSettings: ObservableObject {
         useHEVC = d.bool(forKey: "useHEVC")
         saveToPhotos = d.bool(forKey: "saveToPhotos")
         saveToFiles = d.bool(forKey: "saveToFiles")
+        exportEnabled = d.bool(forKey: "exportEnabled")
+        exportFolderName = d.string(forKey: "exportFolderName") ?? ""
+        exportBookmark = d.data(forKey: "exportBookmark")
     }
 
     var cameraConfig: CameraManager.Config {

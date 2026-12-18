@@ -33,7 +33,7 @@ struct PrompterView: View {
             ZStack(alignment: .top) {
                 Color.black
 
-                CameraPreview(session: camera.session)
+                CameraPreview(session: camera.session, onShutter: recordTapped)
                     .contentShape(Rectangle())
                     .onTapGesture { scroller.toggle() }
 
@@ -193,6 +193,26 @@ struct PrompterView: View {
                     .background(Color.black.opacity(0.4), in: Capsule())
             }
 
+            if !camera.micName.isEmpty {
+                HStack(spacing: 6) {
+                    Image(systemName: "mic.fill")
+                    Text(camera.micName).lineLimit(1)
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.white.opacity(0.25))
+                        Capsule()
+                            .fill(camera.micLevel > 0.9 ? Color.red : Color.green)
+                            .frame(width: 44 * CGFloat(camera.micLevel))
+                    }
+                    .frame(width: 44, height: 6)
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Color.black.opacity(0.4), in: Capsule())
+                .accessibilityElement(children: .combine)
+            }
+
             HStack(spacing: 10) {
                 pill(systemImage: "tortoise.fill") { settings.speed = max(5, settings.speed - 5) }
                 Text("\(Int(settings.speed))")
@@ -341,10 +361,15 @@ struct PrompterView: View {
         isSaving = true
         let toPhotos = settings.saveToPhotos
         let toFiles = settings.saveToFiles
+        let bookmark = settings.exportEnabled ? settings.exportBookmark : nil
         Task { @MainActor in
-            let message = await VideoSaver.store(recording: url, toPhotos: toPhotos, toFiles: toFiles)
+            let outcome = await VideoSaver.store(recording: url, toPhotos: toPhotos, toFiles: toFiles,
+                                                 exportBookmark: bookmark)
+            if let refreshed = outcome.refreshedBookmark {
+                settings.exportBookmark = refreshed
+            }
             isSaving = false
-            showToast(message)
+            showToast(outcome.message)
         }
     }
 
