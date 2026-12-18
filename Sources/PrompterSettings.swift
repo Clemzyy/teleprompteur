@@ -19,6 +19,8 @@ final class PrompterSettings: ObservableObject {
     @Published var backgroundOpacity: Double { didSet { defaults.set(backgroundOpacity, forKey: "backgroundOpacity") } }
     @Published var mirrorText: Bool { didSet { defaults.set(mirrorText, forKey: "mirrorText") } }
     @Published var centerText: Bool { didSet { defaults.set(centerText, forKey: "centerText") } }
+    @Published var narrowColumn: Bool { didSet { defaults.set(narrowColumn, forKey: "narrowColumn") } }
+    @Published var columnWidth: Double { didSet { defaults.set(columnWidth, forKey: "columnWidth") } }
     @Published var autoScroll: Bool { didSet { defaults.set(autoScroll, forKey: "autoScroll") } }
     @Published var countdown: Int { didSet { defaults.set(countdown, forKey: "countdown") } }
     @Published var quality: VideoQuality { didSet { defaults.set(quality.rawValue, forKey: "quality") } }
@@ -39,6 +41,8 @@ final class PrompterSettings: ObservableObject {
             "backgroundOpacity": 0.55,
             "mirrorText": false,
             "centerText": false,
+            "narrowColumn": true,
+            "columnWidth": 0.65,
             "autoScroll": true,
             "countdown": 3,
             "quality": VideoQuality.hd1080.rawValue,
@@ -56,6 +60,8 @@ final class PrompterSettings: ObservableObject {
         backgroundOpacity = d.double(forKey: "backgroundOpacity")
         mirrorText = d.bool(forKey: "mirrorText")
         centerText = d.bool(forKey: "centerText")
+        narrowColumn = d.bool(forKey: "narrowColumn")
+        columnWidth = d.double(forKey: "columnWidth")
         autoScroll = d.bool(forKey: "autoScroll")
         countdown = d.integer(forKey: "countdown")
         quality = VideoQuality(rawValue: d.string(forKey: "quality") ?? "") ?? .hd1080

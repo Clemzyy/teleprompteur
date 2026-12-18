@@ -32,7 +32,8 @@ alors presque dans l'objectif.
 
 ### Réglages (roue dentée)
 
-Vitesse, taille du texte, marges, hauteur de la zone de texte, fond sombre, texte centré,
+Colonne étroite sous l'objectif (activée par défaut, largeur réglable), vitesse, taille du texte,
+marges, hauteur de la zone de texte, fond sombre, texte centré,
 texte en miroir (pour un prompteur à vitre), compte à rebours (0, 3, 5 ou 10 s),
 qualité 1080p ou 4K (toujours en vertical, à 30 images par seconde), caméra avant ou arrière,
 vidéo en miroir, format HEVC (fichiers plus légers) ou H.264 (plus compatible).

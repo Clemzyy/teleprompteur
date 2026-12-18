@@ -40,10 +40,16 @@ struct SettingsView: View {
                     Text("Adresse d'un Gist GitHub (chaque fichier = un script) ou d'un fichier texte / JSON en ligne. Les scripts sont récupérés à l'ouverture de l'app et quand tu tires la liste vers le bas.")
                 }
 
-                Section("Texte") {
+                Section {
                     sliderRow("Vitesse", value: $settings.speed, range: 5...250, step: 5, display: "\(Int(settings.speed))")
                     sliderRow("Taille", value: $settings.fontSize, range: 16...90, step: 1, display: "\(Int(settings.fontSize))")
-                    sliderRow("Marges", value: $settings.margin, range: 0...120, step: 2, display: "\(Int(settings.margin))")
+                    Toggle("Colonne étroite sous l'objectif", isOn: $settings.narrowColumn)
+                    if settings.narrowColumn {
+                        sliderRow("Largeur de la colonne", value: $settings.columnWidth, range: 0.35...1, step: 0.05,
+                                  display: "\(Int(settings.columnWidth * 100)) %")
+                    } else {
+                        sliderRow("Marges", value: $settings.margin, range: 0...120, step: 2, display: "\(Int(settings.margin))")
+                    }
                     sliderRow("Hauteur de la zone", value: $settings.zoneHeight, range: 0.2...0.8, step: 0.05,
                               display: "\(Int(settings.zoneHeight * 100)) %")
                     sliderRow("Fond sombre", value: $settings.backgroundOpacity, range: 0...1, step: 0.05,
@@ -51,6 +57,10 @@ struct SettingsView: View {
                     Toggle("Texte centré", isOn: $settings.centerText)
                     Toggle("Texte en miroir", isOn: $settings.mirrorText)
                     Toggle("Défiler dès que l'enregistrement démarre", isOn: $settings.autoScroll)
+                } header: {
+                    Text("Texte")
+                } footer: {
+                    Text("La colonne étroite garde le texte au centre, juste sous l'objectif : tes yeux bougent moins et ton regard reste dans la caméra.")
                 }
 
                 Section {

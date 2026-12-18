@@ -109,6 +109,9 @@ struct PrompterView: View {
 
     private func prompterZone(width: CGFloat, height: CGFloat, topInset: CGFloat) -> some View {
         let textTop = topInset + 6
+        let columnWidth = settings.narrowColumn ? width * CGFloat(settings.columnWidth) : width
+        let sidePadding: CGFloat = settings.narrowColumn ? 6 : CGFloat(settings.margin)
+        let arrowLeading = max(2, (width - columnWidth) / 2 - 14)
         return ZStack(alignment: .topLeading) {
             Color.black.opacity(settings.backgroundOpacity)
 
@@ -118,14 +121,15 @@ struct PrompterView: View {
                 .multilineTextAlignment(settings.centerText ? .center : .leading)
                 .foregroundColor(.white)
                 .shadow(color: .black.opacity(0.6), radius: 2)
-                .padding(.horizontal, settings.margin)
-                .frame(width: width, alignment: settings.centerText ? .top : .topLeading)
+                .padding(.horizontal, sidePadding)
+                .frame(width: columnWidth, alignment: settings.centerText ? .top : .topLeading)
                 .fixedSize(horizontal: false, vertical: true)
                 .background(
                     GeometryReader { proxy in
                         Color.clear.preference(key: TextHeightKey.self, value: proxy.size.height)
                     }
                 )
+                .frame(width: width, alignment: .top)
                 .padding(.top, textTop)
                 .offset(y: -scroller.offset)
                 .scaleEffect(x: settings.mirrorText ? -1 : 1, y: 1)
@@ -134,7 +138,7 @@ struct PrompterView: View {
             Image(systemName: "arrowtriangle.right.fill")
                 .font(.system(size: 12))
                 .foregroundColor(.yellow.opacity(0.85))
-                .padding(.leading, 4)
+                .padding(.leading, arrowLeading)
                 .padding(.top, textTop + settings.fontSize * 0.45)
                 .allowsHitTesting(false)
         }
