@@ -1,0 +1,63 @@
+name: Construire l'IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installer XcodeGen
+        run: brew install xcodegen
+
+      - name: Générer le projet Xcode
+        run: xcodegen generate
+
+      - name: Compiler (sans signature)
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild \
+            -project Teleprompteur.xcodeproj \
+            -scheme Teleprompteur \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee xcodebuild.log | grep -E "error:|BUILD" || true
+          test -d build/Build/Products/Release-iphoneos/Teleprompteur.app
+
+      - name: Emballer en .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Teleprompteur.app Payload/
+          zip -qry Teleprompteur.ipa Payload
+          ls -lh Teleprompteur.ipa
+
+      - name: Publier l'artefact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Teleprompteur-ipa
+          path: Teleprompteur.ipa
+
+      - name: Mettre à jour la release « latest »
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest Teleprompteur.ipa \
+            --title "Prompteur – dernière version" \
+            --notes "IPA non signé, compilé depuis ${GITHUB_SHA::7}. À signer avec ton outil de signature avant installation."
+
+      - name: Journal de compilation (en cas d'échec)
+        if: failure()
+        run: tail -n 200 xcodebuild.log || true
